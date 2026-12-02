@@ -95,3 +95,7 @@ scripts/package.py     扩展打包脚本（仅用 Python 标准库）
 ```
 
 [商店资料与素材说明](docs/store-listing.md) · [历史检查报告](assets/review.txt) · [贡献说明](CONTRIBUTING.md)
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。

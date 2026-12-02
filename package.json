@@ -1,6 +1,7 @@
 {
   "name": "paper-reader",
   "version": "1.0.4",
+  "license": "MIT",
   "private": true,
   "description": "Chrome extension for reading English scientific papers with Chinese translations using your own OpenAI-compatible API.",
   "type": "module",
