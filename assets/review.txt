@@ -1,0 +1,87 @@
+论文中文阅读助手 1.0.4 — 素材与检查记录
+归档说明：本报告记录首次检查时的目录结构和验证结果。
+开源整理后，测试位于仓库根目录 tests/；安装与运行命令以根 README 为准。
+原始 ZIP 保留在本机工作区，不纳入开源仓库；扩展运行代码保持 1.0.4。
+检查日期：2026-12-02
+
+已交付的商店素材
+1. store-icon-128.png
+   128×128，RGBA PNG；图形约 96×96，四周各 16 px 透明留白。
+   沿用原有深绿色书页标识，通过内置 image_gen 清理重绘并缩小导出。
+2. screenshot-01-bilingual-1280x800.png
+   1280×800，RGB PNG，无透明通道。
+   展示英文原文、逐段中文、保留的 MathML 公式和实际翻译控制条。
+3. screenshot-02-api-settings-1280x800.png
+   1280×800，RGB PNG，无透明通道。
+   展示原始 options.html、ui.css 与 options.js 渲染的设置界面。
+   地址、模型和密码均为演示值，密码输入框保持遮罩。
+
+截图说明
+两张图使用同一套米白与深绿色视觉。界面由 Chromium 实际渲染，
+再加上商店展示标题与边框；没有用图像模型虚构产品界面。
+阅读页使用原创示例论文与固定示例译文；后台消息和设置保存使用模拟接口。
+截图已标注示例内容，不表示真实服务商已经连接成功。
+没有使用真实密钥，也没有调用任何真实付费翻译 API。
+
+检查结果
+现有 8 项 Node 单元测试全部通过，包括：
+- API 地址规范化、请求格式及错误提示；
+- 设置页发送者校验；
+- 后台重启后复用缓存；
+- 缓存隔离、占位符校验、并发写入与清空。
+
+现有 tests/browser-test.cjs 浏览器检查通过，包括：
+- 防止重复注入、正文提取、公式及行内代码保留；
+- 隐藏和移除译文、丢弃暂停后的过期响应；
+- 占位符异常后继续、只重试失败段落、API 错误后暂停。
+仅在运行时适配本机 Playwright 位置和 Chromium 路径，没有改动测试源码。
+
+另外将原始扩展加载到 Chromium 的真实扩展上下文中：
+- Manifest V3、后台 module service worker 正常加载；
+- chrome-extension:// 设置页可打开，三个输入框存在，没有页面脚本异常；
+- manifest.json 引用的文件均存在。
+
+额外复现的问题（尚未修改扩展源码）
+
+[P2] 暂停可能遗漏仍在准备阶段的请求
+位置：paper-translator/background.js，第 13–15、25–46 行。
+取消逻辑只终止已经登记到 requests 的 AbortController。
+但读取配置、生成缓存键、读取缓存、检查权限都发生在登记之前。
+如果此时暂停，取消消息会先回复成功，之后后台仍可能启动 API 请求。
+复现：挂起 storage.local.get，发送 translate，再发送 cancel，然后释放
+配置读取；取消已回复成功，模拟 translate 仍调用了 1 次。
+影响：页面不会插入过期译文，但可能产生额外 API 请求与费用。
+建议：收到请求时先登记可取消状态，或为每个标签页维护取消代次；
+发出网络请求前再次检查是否已取消。
+这与文档已提示的“已发出的请求不保证服务商停止计费”是不同情况。
+
+[P2] 表格单元格译文插在单元格外，可能打乱列布局
+位置：paper-translator/content.js，第 38、70、80 行。
+collect() 会收集 td/th，但 show() 和 markFailure() 统一使用 element.after()。
+因此译文 span 成为 tr 的直接子元素，而非位于原 td/th 内。
+复现：原来两个单元格的行，翻译后 DOM 子元素为 TD, SPAN, TD, SPAN；
+第二个单元格的 x 坐标从约 254.5 变成 520.1，形成了额外的视觉列。
+建议：对 td/th/caption 采用容器内插入或有效的表格结构，成功译文和
+失败提示都需要覆盖这条路径。普通段落继续使用相邻插入。
+
+[上架准备] 仓库中没有独立的公开隐私政策页面或链接
+README 与设置页已有正文外发、明文存储、缓存和计费说明，这是有用的基础。
+建议将说明整理为公开可访问的隐私政策，并在商店后台填写对应链接。
+说明至少覆盖：API Key 的本机存储和请求认证用途、正文发送至用户选择的
+服务商、译文本机缓存、清空方式、服务商自身的数据处理政策。
+不能把“密钥和缓存保存在本机”表述成“正文不会发送到外部”。
+商店后台的实际隐私披露、开发者账号与审核状态不在本次检查可见范围内。
+
+素材与上架参考（本次核对的官方文档）
+https://developer.chrome.com/docs/webstore/images
+https://developer.chrome.com/docs/webstore/cws-dashboard-listing
+https://developer.chrome.com/docs/webstore/program-policies/user-data-faq
+
+范围与复现
+- 原始 paper-translator.zip 保留，解压后的 21 个源码文件与压缩包逐字节一致。
+- assets 位于工作区根目录，与解压后的 paper-translator 扩展目录并列。
+- 本次完成源码检查、现有测试、额外边界复现及基础加载检查；
+  未测试真实 API 的额度、响应速度、翻译质量或所有网站的兼容性。
+- 重制截图：安装 Python playwright 与 pillow、Chromium 和 Noto Sans SC 字体，
+  运行 python3 assets/source/generate-screenshots.py。
+- 图标生成提示词见 source/icon-prompt.txt；使用内置工具，未调用 API CLI。

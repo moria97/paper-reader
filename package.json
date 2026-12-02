@@ -1,0 +1,17 @@
+{
+  "name": "paper-reader",
+  "version": "1.0.4",
+  "private": true,
+  "description": "Chrome extension for reading English scientific papers with Chinese translations using your own OpenAI-compatible API.",
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-test.cjs",
+    "test:all": "npm test && npm run test:browser",
+    "package": "python3 scripts/package.py"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>论文中文阅读助手 · 设置</title><link rel="stylesheet" href="ui.css">
+<main><div class="eyebrow">PAPER TRANSLATOR</div><h1>用自己的模型，读懂论文。</h1><p>配置 OpenAI Chat Completions 兼容接口。默认逐段显示中文译文，保留英文原文。</p>
+<form id="settings"><label>Base URL<input id="base_url" type="url" placeholder="https://api.example.com/v1" required></label><small>通常填到 /v1；也支持完整 /chat/completions 地址，不会自动添加 /v1。</small>
+<label>API Key<input id="api_key" type="password" autocomplete="off" required></label>
+<label>Model<input id="model" placeholder="填写服务商提供的模型名称" required></label>
+<div class="actions"><button type="submit">保存设置</button><button type="button" id="test" class="secondary">测试连接</button><button type="button" id="clear-cache" class="secondary">清空本地翻译缓存</button></div></form>
+<p id="status" role="status"></p><aside>密钥与翻译缓存仅保存在本机 Chrome 扩展存储中，不同步至云端；存储未加密。缓存最多保留 1000 段、约 4 MiB，超出后淘汰最早写入的译文。点击翻译后优先读取缓存，未命中的正文段落才会发送到你配置的 API，可能产生该服务商的调用费用。清空缓存不会删除 API 设置。插件没有自有服务器和统计上报。测试连接会发送一条示例英文，不使用缓存。</aside></main><script type="module" src="options.js"></script></html>
